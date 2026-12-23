@@ -319,13 +319,13 @@ export function DiaryPage({
                 <Sparkles className="w-3.5 h-3.5 text-violet-600" />
                 Pemantik Refleksi (opsional)
               </label>
-              <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <div className="flex flex-wrap gap-1.5">
                 {REFLECTION_PROMPTS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setPrompt(prompt === p ? '' : p)}
-                    className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-semibold text-left transition cursor-pointer ${
                       prompt === p
                         ? 'bg-violet-600 text-white'
                         : 'bg-white/90 hover:bg-white text-zinc-600 border border-white'
@@ -337,8 +337,8 @@ export function DiaryPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div className="sm:col-span-2">
+            <div className="space-y-3">
+              <div>
                 <label className="block text-xs font-bold text-zinc-700 mb-1">Judul</label>
                 <input
                   type="text"
@@ -355,7 +355,7 @@ export function DiaryPage({
                   type="date"
                   value={entryDate}
                   onChange={(e) => setEntryDate(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-full bg-white/95 border border-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
+                  className="w-full px-4 py-2.5 rounded-full bg-white/95 border border-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
                 />
               </div>
             </div>
@@ -415,11 +415,11 @@ export function DiaryPage({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setMoodFilter('all')}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                     moodFilter === 'all'
                       ? 'bg-zinc-950 text-white'
                       : 'bg-white/90 text-zinc-600 hover:text-zinc-900'
@@ -432,7 +432,7 @@ export function DiaryPage({
                     key={m.id}
                     type="button"
                     onClick={() => setMoodFilter(m.id)}
-                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
                       moodFilter === m.id
                         ? 'bg-[#C7E869] text-zinc-900'
                         : 'bg-white/90 text-zinc-600 hover:text-zinc-900'
@@ -709,7 +709,7 @@ export function DiaryPage({
                 </div>
 
                 {/* Overall Mood Breakdown Pills */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {DIARY_MOODS.map((m) => {
                     const cnt = yearReview.summary.moodCounts[m.id] || 0;
                     const pct =

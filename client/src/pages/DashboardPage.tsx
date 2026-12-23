@@ -263,8 +263,8 @@ export function DashboardPage({
               </button>
             </div>
 
-            {/* Horizontal Status Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            {/* Status Pills */}
+            <div className="flex flex-wrap items-center gap-2">
               {(
                 [
                   { id: 'todo', label: 'To Do', count: counts.todo },

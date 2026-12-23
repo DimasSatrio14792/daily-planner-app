@@ -177,7 +177,7 @@ export function SchedulePage({
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div className="flex flex-wrap items-center gap-2">
         {CATEGORIES.map(({ id, label, Icon }) => {
           const active = category === id;
           return (

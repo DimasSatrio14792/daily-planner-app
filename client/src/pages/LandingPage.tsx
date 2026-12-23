@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Video,
   ArrowRight,
+  Plus,
 } from 'lucide-react';
 import { AuthModal } from '../components/AuthModal';
 import { useAuth } from '../context/AuthContext';
@@ -133,7 +134,9 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center text-lg font-medium">+</span>
+                  <span className="w-9 h-9 rounded-full bg-zinc-900 text-white flex items-center justify-center">
+                    <Plus className="w-4 h-4" />
+                  </span>
                 </div>
               </div>
 
