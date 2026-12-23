@@ -1,11 +1,15 @@
 import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const secretFile = path.join(__dirname, '..', 'data', '.jwt_secret');
+const dataDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'planify-data')
+  : path.join(__dirname, '..', 'data');
+const secretFile = path.join(dataDir, '.jwt_secret');
 
 function getJwtSecret() {
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32) {
