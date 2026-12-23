@@ -14,6 +14,7 @@ import projectRoutes from './routes/projects.js';
 import goalRoutes from './routes/goals.js';
 import dailyRoutes from './routes/daily.js';
 import insightsRoutes from './routes/insights.js';
+import diaryRoutes from './routes/diary.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -62,6 +63,7 @@ app.use('/api/projects', apiLimiter, projectRoutes);
 app.use('/api/goals', apiLimiter, goalRoutes);
 app.use('/api/daily', apiLimiter, dailyRoutes);
 app.use('/api/insights', apiLimiter, insightsRoutes);
+app.use('/api/diary', apiLimiter, diaryRoutes);
 
 // Serve built frontend in local production if present (not needed on Vercel static CDN)
 if (!process.env.VERCEL) {

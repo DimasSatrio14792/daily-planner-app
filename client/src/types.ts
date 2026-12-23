@@ -113,6 +113,21 @@ export interface DailyNote {
   gratitude: string;
 }
 
+export type DiaryMood = 'calm' | 'focused' | 'energized' | 'grateful' | 'tired' | 'overwhelmed';
+
+export interface DiaryEntry {
+  id: string;
+  entry_date: string;
+  title: string;
+  content: string;
+  mood: DiaryMood;
+  reflection_prompt: string;
+  tags: string[];
+  is_pinned: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface CareerCluster {
   field: string;
   roles: string[];

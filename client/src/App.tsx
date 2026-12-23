@@ -5,6 +5,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { SchedulePage } from './pages/SchedulePage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { GoalsPage } from './pages/GoalsPage';
+import { DiaryPage } from './pages/DiaryPage';
 import { CareerPage } from './pages/CareerPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { BottomNav, NavTab } from './components/BottomNav';
@@ -16,6 +17,8 @@ import { todayISO } from './lib/date';
 import {
   CareerRecommendation,
   DailyNote,
+  DiaryEntry,
+  DiaryMood,
   Goal,
   Project,
   PsychometricProfile,
@@ -36,6 +39,7 @@ function WorkspaceApp() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dailyNote, setDailyNote] = useState<DailyNote | null>(null);
   const [insights, setInsights] = useState<PsychometricProfile | null>(null);
+  const [diaryEntries, setDiaryEntries] = useState<DiaryEntry[]>([]);
 
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
@@ -52,13 +56,14 @@ function WorkspaceApp() {
 
   const refreshWorkspace = useCallback(async () => {
     if (!user) return;
-    const [tasksRes, statsRes, projectsRes, goalsRes, noteRes, insightsRes] = await Promise.all([
+    const [tasksRes, statsRes, projectsRes, goalsRes, noteRes, insightsRes, diaryRes] = await Promise.all([
       apiFetch<{ tasks: Task[] }>('/tasks'),
       apiFetch<TaskStats>(`/tasks/stats?date=${today}`),
       apiFetch<{ projects: Project[] }>('/projects'),
       apiFetch<{ goals: Goal[] }>('/goals'),
       apiFetch<{ note: DailyNote }>(`/daily/${today}`),
       apiFetch<{ profile: PsychometricProfile | null }>('/insights'),
+      apiFetch<{ entries: DiaryEntry[] }>('/diary'),
     ]);
     setTasks(tasksRes.tasks);
     setStats(statsRes);
@@ -66,6 +71,7 @@ function WorkspaceApp() {
     setGoals(goalsRes.goals);
     setDailyNote(noteRes.note);
     setInsights(insightsRes.profile);
+    setDiaryEntries(diaryRes.entries);
   }, [user, today]);
 
   useEffect(() => {
@@ -213,6 +219,46 @@ function WorkspaceApp() {
     setGoals((prev) => prev.map((g) => (g.id === goalId ? res.goal : g)));
   }
 
+  async function handleCreateDiaryEntry(payload: {
+    entry_date: string;
+    title: string;
+    content: string;
+    mood: DiaryMood;
+    reflection_prompt: string;
+    tags: string[];
+    is_pinned: boolean;
+  }) {
+    const res = await apiFetch<{ entry: DiaryEntry }>('/diary', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    setDiaryEntries((prev) => [res.entry, ...prev]);
+  }
+
+  async function handleUpdateDiaryEntry(
+    id: string,
+    payload: Partial<{
+      entry_date: string;
+      title: string;
+      content: string;
+      mood: DiaryMood;
+      reflection_prompt: string;
+      tags: string[];
+      is_pinned: boolean;
+    }>
+  ) {
+    const res = await apiFetch<{ entry: DiaryEntry }>(`/diary/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    setDiaryEntries((prev) => prev.map((e) => (e.id === id ? res.entry : e)));
+  }
+
+  async function handleDeleteDiaryEntry(id: string) {
+    await apiFetch(`/diary/${id}`, { method: 'DELETE' });
+    setDiaryEntries((prev) => prev.filter((e) => e.id !== id));
+  }
+
   function handleCreateCareerGoal(career: CareerRecommendation) {
     const sampleRoles = career.clusters.flatMap((c) => c.roles).slice(0, 3).join(', ');
     setGoalPreset({
@@ -316,6 +362,15 @@ function WorkspaceApp() {
             onScheduleSmartTask={handleScheduleSmartTask}
             onSaveReflection={handleSaveReflection}
             onDeleteGoal={handleDeleteGoal}
+          />
+        )}
+
+        {activeTab === 'diary' && (
+          <DiaryPage
+            entries={diaryEntries}
+            onCreateEntry={handleCreateDiaryEntry}
+            onUpdateEntry={handleUpdateDiaryEntry}
+            onDeleteEntry={handleDeleteDiaryEntry}
           />
         )}
 

@@ -489,13 +489,22 @@ export function DashboardPage({
 
           {/* Daily Reflection & Intention (Read/Write friendly) */}
           <form onSubmit={handleNoteSubmit} className="glass-card rounded-[28px] p-5 space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <h3 className="text-base font-extrabold text-zinc-900">Daily Intention &amp; Mood</h3>
-              {noteSaved && (
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                  Saved
-                </span>
-              )}
+              <div className="flex items-center gap-2">
+                {noteSaved && (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                    Saved
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('diary')}
+                  className="text-xs font-bold text-violet-700 hover:underline cursor-pointer"
+                >
+                  Buka Buku Diary →
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">

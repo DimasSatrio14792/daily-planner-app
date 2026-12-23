@@ -103,9 +103,25 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS diary_entries (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    entry_date TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    mood TEXT DEFAULT 'calm',
+    reflection_prompt TEXT DEFAULT '',
+    tags_json TEXT NOT NULL DEFAULT '[]',
+    is_pinned INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+
   CREATE INDEX IF NOT EXISTS idx_tasks_user_date ON tasks(user_id, due_date);
   CREATE INDEX IF NOT EXISTS idx_projects_user ON projects(user_id);
   CREATE INDEX IF NOT EXISTS idx_goals_user ON goals(user_id);
+  CREATE INDEX IF NOT EXISTS idx_diary_user_date ON diary_entries(user_id, entry_date);
 `);
 
 // Safely add smart_json and reflection columns to existing goals table if upgrading from earlier schema
@@ -466,6 +482,24 @@ export function seedDemoUser() {
     'focused',
     'Jaga alur kerja terstruktur (Security & Conscientiousness), ringkas poin kunci secara tertulis (Read/Write), dan sisihkan waktu solo recharge sore ini.',
     'Bersyukur atas ketenangan emosi, empati tim yang harmonis, serta kejelasan peta minat C-S-R.',
+    now
+  );
+
+  const insertDiary = db.prepare(`
+    INSERT INTO diary_entries (id, user_id, entry_date, title, content, mood, reflection_prompt, tags_json, is_pinned, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  insertDiary.run(
+    crypto.randomUUID(),
+    userId,
+    today,
+    'Menjaga Ritme Tenang di Tengah Target',
+    'Hari ini saya belajar untuk tidak terburu-buru mengejar banyak hal sekaligus. Saat pikiran mulai penuh, menulis ulang prioritas membantu kepala terasa lebih jernih dan terstruktur. Saya ingin menjaga batas waktu istirahat sore nanti agar energi tetap stabil.',
+    'calm',
+    'Apa yang paling memenuhi pikiranku hari ini?',
+    JSON.stringify(['Pikiran', 'Ketenangan', 'Ritme']),
+    1,
+    now,
     now
   );
 
