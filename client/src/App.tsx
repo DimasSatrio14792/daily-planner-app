@@ -258,7 +258,7 @@ function WorkspaceApp() {
 
   return (
     <div className="min-h-screen mesh-bg text-zinc-900">
-      <main className="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-6">
+      <main className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
         {activeTab === 'home' && (
           <DashboardPage
             user={user}

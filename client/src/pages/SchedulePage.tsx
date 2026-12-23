@@ -120,11 +120,12 @@ export function SchedulePage({
 
       {/* Title & Calendar Button */}
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.08] text-zinc-900">
-          Task
-          <br />
-          Schedule
-        </h1>
+        <div>
+          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Timeline</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-zinc-900">
+            Task Schedule
+          </h1>
+        </div>
 
         <div className="relative">
           <button

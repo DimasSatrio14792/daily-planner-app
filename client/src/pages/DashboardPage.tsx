@@ -165,26 +165,23 @@ export function DashboardPage({
       </header>
 
       {/* Bold Display Heading */}
-      <div>
+      <div className="space-y-1.5">
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.12] text-zinc-900">
-          Let’s Make
-          <br />
-          Today Productive
+          Let’s Make Today Productive
         </h1>
         {user.role_title && (
-          <p className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 border border-white text-[11px] sm:text-xs font-semibold text-zinc-700 max-w-full">
-            <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />
-            <span className="truncate">{user.role_title}</span>
+          <p className="text-xs sm:text-sm font-medium text-zinc-600 truncate">
+            {user.role_title}
           </p>
         )}
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left / Main Column */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="lg:col-span-7 space-y-5">
           {/* Dark Today's Progress Card (Exact reference style) */}
-          <section className="dark-card rounded-[30px] p-6">
+          <section className="dark-card rounded-[28px] p-5 sm:p-6">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-white">Today’s Progress</h2>
               <span className="text-xs font-medium text-zinc-400">{today}</span>
@@ -501,13 +498,13 @@ export function DashboardPage({
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {MOODS.map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => setMood(m.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                  className={`px-3 py-2 rounded-full text-xs font-bold text-center transition cursor-pointer ${
                     mood === m.id
                       ? 'bg-zinc-950 text-[#C7E869]'
                       : 'bg-white/90 text-zinc-600 hover:text-zinc-900'

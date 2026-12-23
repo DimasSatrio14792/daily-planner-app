@@ -194,26 +194,26 @@ export function ProfilePage({
 
       {/* Psychometric Minat & Bakat Section */}
       {!bp ? (
-        <div className="dark-card rounded-[30px] p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C7E869]">
-              <Sparkles className="w-4 h-4" />
-              Minat.pdf Psychometric Blueprint
+        <div className="glass-card rounded-[28px] p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-violet-700">
+              <Sparkles className="w-3.5 h-3.5" />
+              Opsional · Personal Blueprint
             </span>
-            <h2 className="text-xl font-extrabold text-white">
-              Load Dimas Satrio Wibowo’s Minat &amp; Bakat Blueprint
-            </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
-              Terapkan hasil olahan Psikotes Minat Bakat (RIASEC C-S-R, OCEAN, DISC Steadiness, Gaya Belajar Read/Write, IQ/EQ) ke workspace ini.
+            <p className="text-sm font-bold text-zinc-900">
+              Belum ada data Psikotes Minat Bakat di akun ini
+            </p>
+            <p className="text-xs text-zinc-500">
+              Anda bisa tetap memakai planner secara bebas, atau memuat blueprint contoh jika ingin melihat fitur analisis minat.
             </p>
           </div>
           <button
             type="button"
             disabled={applying}
             onClick={handleApply}
-            className="px-6 py-3 rounded-full bg-[#C7E869] hover:bg-[#bce057] text-zinc-900 font-extrabold text-xs sm:text-sm shrink-0 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white font-bold text-xs shrink-0 cursor-pointer"
           >
-            {applying ? 'Applying...' : 'Apply Blueprint'}
+            {applying ? 'Applying...' : 'Muat Blueprint'}
           </button>
         </div>
       ) : (
