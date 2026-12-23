@@ -13,6 +13,8 @@ import {
   CheckCircle2,
   Target,
   HeartHandshake,
+  Smile,
+  BarChart3,
 } from 'lucide-react';
 import { DiaryEntry, DiaryMood, YearReviewData } from '../types';
 import { todayISO } from '../lib/date';
@@ -588,9 +590,11 @@ export function DiaryPage({
                     </p>
                   </div>
                   <div className="rounded-2xl bg-white/8 p-4">
-                    <p className="text-[11px] text-zinc-400">Goal Aktif/Selesai</p>
-                    <p className="text-2xl font-extrabold text-white mt-0.5">
-                      {yearReview.summary.totalGoals}
+                    <p className="text-[11px] text-zinc-400">Indeks Happy</p>
+                    <p className="text-2xl font-extrabold text-[#C7E869] mt-0.5">
+                      {yearReview.summary.overallHappiness !== null
+                        ? `${yearReview.summary.overallHappiness}%`
+                        : '—'}
                     </p>
                   </div>
                   <div className="rounded-2xl bg-white/8 p-4">
@@ -599,6 +603,139 @@ export function DiaryPage({
                       {yearReview.summary.milestonesDone}/{yearReview.summary.milestonesTotal}
                     </p>
                   </div>
+                </div>
+              </section>
+
+              {/* GRAFIK MOOD BULANAN (HAPPY / TIDAK DI TEMPAT KERJA) */}
+              <section className="glass-card rounded-[28px] p-5 sm:p-6 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-2xl bg-zinc-950 text-[#C7E869] flex items-center justify-center shrink-0">
+                      <BarChart3 className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="text-base font-extrabold text-zinc-900">
+                        Grafik Mood Bulanan (Indikator Happy Kerja)
+                      </h2>
+                      <p className="text-xs text-zinc-500">
+                        Dihitung dari mood Diary &amp; Daily Mood Check-in per bulan (klik batang bulan untuk filter).
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold ${
+                      yearReview.summary.overallHappiness === null
+                        ? 'bg-zinc-100 text-zinc-600'
+                        : yearReview.summary.overallHappiness >= 75
+                          ? 'bg-[#C7E869] text-zinc-950'
+                          : yearReview.summary.overallHappiness >= 55
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-rose-100 text-rose-700'
+                    }`}
+                  >
+                    <Smile className="w-3.5 h-3.5" />
+                    {yearReview.summary.overallStatus}
+                  </div>
+                </div>
+
+                {/* 12-Bar Chart */}
+                <div className="rounded-[24px] bg-white/85 border border-white p-4 sm:p-5">
+                  <div className="grid grid-cols-12 gap-1.5 sm:gap-3 items-end h-44 pt-4">
+                    {yearReview.months.map((m) => {
+                      const score = m.happinessScore;
+                      const heightPct = score !== null ? Math.max(14, score) : 10;
+                      const active = selectedMonthKey === m.key;
+                      const barColor =
+                        score === null
+                          ? 'bg-zinc-200/70'
+                          : score >= 75
+                            ? 'bg-gradient-to-t from-emerald-500 to-[#C7E869]'
+                            : score >= 55
+                              ? 'bg-gradient-to-t from-amber-500 to-amber-300'
+                              : 'bg-gradient-to-t from-rose-500 to-rose-300';
+
+                      return (
+                        <button
+                          key={m.key}
+                          type="button"
+                          onClick={() => setSelectedMonthKey(active ? 'ALL' : m.key)}
+                          title={`${m.label}: ${score !== null ? `${score}% (${m.statusLabel})` : 'Belum ada data'} · ${m.moodLogCount} log`}
+                          className="h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer"
+                        >
+                          <span className="text-[10px] font-bold text-zinc-600 group-hover:text-zinc-950">
+                            {score !== null ? `${score}%` : '—'}
+                          </span>
+                          <div className="w-full flex-1 flex items-end justify-center">
+                            <div
+                              style={{ height: `${heightPct}%` }}
+                              className={`w-full max-w-[28px] rounded-t-xl transition-all duration-500 ${barColor} ${
+                                active ? 'ring-2 ring-zinc-950 ring-offset-2' : 'opacity-90 group-hover:opacity-100'
+                              }`}
+                            />
+                          </div>
+                          <span
+                            className={`text-[10px] sm:text-[11px] font-bold ${
+                              active ? 'text-zinc-950 underline' : 'text-zinc-500'
+                            }`}
+                          >
+                            {m.shortLabel}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Legend */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 mt-3 border-t border-zinc-200/70 text-[11px] text-zinc-600">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                        Happy (≥75%)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                        Stabil (55–74%)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                        Kurang Happy (&lt;55%)
+                      </span>
+                    </div>
+                    <span className="font-semibold text-zinc-500">
+                      Total {yearReview.summary.totalMoodLogs} catatan mood tercatat
+                    </span>
+                  </div>
+                </div>
+
+                {/* Overall Mood Breakdown Pills */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                  {DIARY_MOODS.map((m) => {
+                    const cnt = yearReview.summary.moodCounts[m.id] || 0;
+                    const pct =
+                      yearReview.summary.totalMoodLogs > 0
+                        ? Math.round((cnt / yearReview.summary.totalMoodLogs) * 100)
+                        : 0;
+                    return (
+                      <div
+                        key={m.id}
+                        className="rounded-2xl bg-white/85 border border-white p-3 space-y-1"
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.badgeClass}`}>
+                            {m.label}
+                          </span>
+                          <span className="font-extrabold text-zinc-900">{cnt}</span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-zinc-200/80 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-zinc-900"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </section>
 

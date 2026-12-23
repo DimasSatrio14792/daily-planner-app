@@ -131,8 +131,13 @@ export interface DiaryEntry {
 export interface YearReviewMonth {
   key: string;
   label: string;
+  shortLabel: string;
   entryCount: number;
+  moodLogCount: number;
   completedTasks: number;
+  happinessScore: number | null;
+  statusLabel: string;
+  moodCounts: Record<string, number>;
   entries: DiaryEntry[];
 }
 
@@ -140,12 +145,15 @@ export interface YearReviewData {
   range: { start: string; end: string };
   summary: {
     totalEntries: number;
+    totalMoodLogs: number;
     totalTasks: number;
     completedTasks: number;
     totalGoals: number;
     milestonesDone: number;
     milestonesTotal: number;
     topMood: DiaryMood | null;
+    overallHappiness: number | null;
+    overallStatus: string;
     moodCounts: Record<string, number>;
   };
   months: YearReviewMonth[];

@@ -42,6 +42,15 @@ function formatEntry(row) {
   };
 }
 
+const MOOD_SCORES = {
+  grateful: 95,
+  energized: 90,
+  calm: 82,
+  focused: 78,
+  tired: 42,
+  overwhelmed: 22,
+};
+
 router.get('/year-review', (req, res) => {
   const now = new Date();
   const oneYearAgo = new Date(now);
@@ -53,6 +62,10 @@ router.get('/year-review', (req, res) => {
     .prepare('SELECT * FROM diary_entries WHERE user_id = ? AND entry_date >= ? ORDER BY entry_date DESC, created_at DESC')
     .all(req.user.id, startISO)
     .map(formatEntry);
+
+  const dailyMoods = db
+    .prepare('SELECT date, mood FROM daily_notes WHERE user_id = ? AND date >= ?')
+    .all(req.user.id, startISO);
 
   const tasks = db
     .prepare('SELECT status, due_date, category FROM tasks WHERE user_id = ? AND due_date >= ?')
@@ -70,12 +83,28 @@ router.get('/year-review', (req, res) => {
     `)
     .get(req.user.id);
 
-  // Mood counts across last 12 months
+  // Combine mood logs from both diary entries and daily mood check-ins
+  const allMoodLogs = [
+    ...entries.map((e) => ({ date: e.entry_date, mood: e.mood })),
+    ...dailyMoods.map((d) => ({ date: d.date, mood: d.mood })),
+  ];
+
   const moodCounts = {};
-  for (const e of entries) {
-    moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
+  let totalScoreSum = 0;
+  for (const log of allMoodLogs) {
+    moodCounts[log.mood] = (moodCounts[log.mood] || 0) + 1;
+    totalScoreSum += MOOD_SCORES[log.mood] ?? 70;
   }
   const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+  const overallHappiness = allMoodLogs.length > 0 ? Math.round(totalScoreSum / allMoodLogs.length) : null;
+  const overallStatus =
+    overallHappiness === null
+      ? 'Belum Ada Data'
+      : overallHappiness >= 75
+        ? 'Happy & Positif'
+        : overallHappiness >= 55
+          ? 'Cukup Seimbang'
+          : 'Kurang Nyaman / Lelah';
 
   // Build 12 monthly buckets (oldest -> newest)
   const months = [];
@@ -83,13 +112,36 @@ router.get('/year-review', (req, res) => {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     const label = d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    const shortLabel = d.toLocaleDateString('id-ID', { month: 'short' });
     const monthEntries = entries.filter((e) => e.entry_date.startsWith(key));
+    const monthMoodLogs = allMoodLogs.filter((l) => l.date.startsWith(key));
+    const monthMoodCounts = {};
+    let mSum = 0;
+    for (const l of monthMoodLogs) {
+      monthMoodCounts[l.mood] = (monthMoodCounts[l.mood] || 0) + 1;
+      mSum += MOOD_SCORES[l.mood] ?? 70;
+    }
+    const happinessScore = monthMoodLogs.length > 0 ? Math.round(mSum / monthMoodLogs.length) : null;
+    const statusLabel =
+      happinessScore === null
+        ? 'Belum ada data'
+        : happinessScore >= 75
+          ? 'Happy'
+          : happinessScore >= 55
+            ? 'Stabil'
+            : 'Kurang Happy';
+
     const monthDoneTasks = tasks.filter((t) => t.due_date.startsWith(key) && t.status === 'done').length;
     months.push({
       key,
       label,
+      shortLabel,
       entryCount: monthEntries.length,
+      moodLogCount: monthMoodLogs.length,
       completedTasks: monthDoneTasks,
+      happinessScore,
+      statusLabel,
+      moodCounts: monthMoodCounts,
       entries: monthEntries.slice(0, 3),
     });
   }
@@ -98,12 +150,15 @@ router.get('/year-review', (req, res) => {
     range: { start: startISO, end: endISO },
     summary: {
       totalEntries: entries.length,
+      totalMoodLogs: allMoodLogs.length,
       totalTasks: tasks.length,
       completedTasks,
       totalGoals: goals.length,
       milestonesDone: Number(milestoneStats?.done || 0),
       milestonesTotal: Number(milestoneStats?.total || 0),
       topMood,
+      overallHappiness,
+      overallStatus,
       moodCounts,
     },
     months,
