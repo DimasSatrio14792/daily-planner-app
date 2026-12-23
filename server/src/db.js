@@ -178,7 +178,7 @@ export function seedDemoUser() {
       INSERT INTO users (id, name, email, password_hash, role_title, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(
-      crypto.randomUUID(),
+      'maria-santa-clarista-001',
       'mariasantaclarista',
       'mariasantaclarista@planner.app',
       hashPassword('Maria12345!'),
@@ -190,7 +190,7 @@ export function seedDemoUser() {
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get('dimas@planner.app');
   if (existing) return existing.id;
 
-  const userId = crypto.randomUUID();
+  const userId = 'dimas-satrio-wibowo-001';
   const today = formatDateOffset(0);
   const tomorrow = formatDateOffset(1);
   const dayAfter = formatDateOffset(2);
