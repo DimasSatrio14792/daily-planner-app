@@ -1,0 +1,177 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role_title: string;
+  avatar_url: string;
+  created_at: string;
+}
+
+export type TaskPriority = 'low' | 'medium' | 'high';
+export type TaskStatus = 'todo' | 'in_progress' | 'in_review' | 'done';
+export type TaskCategory = 'Work' | 'Personal' | 'Health' | 'Learning';
+
+export interface Task {
+  id: string;
+  project_id: string | null;
+  project_name: string | null;
+  project_color: string | null;
+  title: string;
+  description: string;
+  due_date: string;
+  start_time: string;
+  end_time: string;
+  priority: TaskPriority;
+  status: TaskStatus;
+  category: TaskCategory;
+  tags: string[];
+  meeting_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskStats {
+  date: string;
+  total: number;
+  completed: number;
+  pending: number;
+  todo: number;
+  in_progress: number;
+  in_review: number;
+  percentage: number;
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  description: string;
+  color: string;
+  total_tasks: number;
+  completed_tasks: number;
+  created_at: string;
+}
+
+export interface GoalMilestone {
+  id: string;
+  title: string;
+  completed: boolean;
+  sort_order: number;
+}
+
+export interface SmartCriterion {
+  key: 'S' | 'M' | 'A' | 'R' | 'T';
+  name: string;
+  passed: boolean;
+  feedback: string;
+}
+
+export interface SmartSuggestedTask {
+  title: string;
+  description: string;
+  start_time: string;
+  end_time: string;
+  priority: TaskPriority;
+  category: TaskCategory;
+  tags: string[];
+}
+
+export interface SmartCoaching {
+  score: number;
+  criteria: SmartCriterion[];
+  refinedTitle: string;
+  refinedDescription: string;
+  personalTip: string;
+  suggestedMilestones: string[];
+  suggestedTasks: SmartSuggestedTask[];
+}
+
+export interface GoalReflection {
+  unachieved: string;
+  adjustment: string;
+  updated_at: string;
+}
+
+export interface Goal {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Career' | 'Health' | 'Learning' | 'Finance' | 'Personal';
+  target_date: string;
+  color: string;
+  status: 'active' | 'completed';
+  progress: number;
+  smart?: SmartCoaching | null;
+  reflection?: GoalReflection;
+  milestones: GoalMilestone[];
+  created_at: string;
+}
+
+export interface DailyNote {
+  date: string;
+  mood: 'energized' | 'focused' | 'calm' | 'tired';
+  focus_intention: string;
+  gratitude: string;
+}
+
+export interface CareerCluster {
+  field: string;
+  roles: string[];
+}
+
+export interface CareerRecommendation {
+  key: string;
+  title: string;
+  archetype: string;
+  score: number;
+  matchReason: string;
+  clusters: CareerCluster[];
+  majors: string[];
+}
+
+export interface BlueprintData {
+  personName: string;
+  assessedDate: string;
+  sourceName: string;
+  headline: string;
+  summary: string;
+  riasec: {
+    code: string;
+    top: { key: string; label: string; score: number; desc: string }[];
+  };
+  ocean: { trait: string; level: string; score: number; note: string }[];
+  values: { name: string; score: number; max: number; note: string }[];
+  motivations: { name: string; score: number; max: number; fuel: string }[];
+  workStyle: {
+    dominant: string;
+    scores: { label: string; score: number }[];
+    leadership: string;
+    disc: string;
+    learningStyle: string;
+  };
+  potentials: {
+    iq: { score: number; label: string; scaleMax: number; note: string };
+    eq: { score: number; max: number; label: string; pillars: { name: string; level: string }[] };
+    creativity: { score: number; max: number; label: string; pillars: { name: string; score: string; note: string }[] };
+    english: { level: string; note: string };
+  };
+  strengths: string[];
+  growthAreas: string[];
+  recommendedRoutines: {
+    title: string;
+    description: string;
+    start_time: string;
+    end_time: string;
+    priority: TaskPriority;
+    category: TaskCategory;
+    tags: string[];
+  }[];
+  careerRecommendations?: CareerRecommendation[];
+}
+
+export interface PsychometricProfile {
+  source_name: string;
+  assessed_date: string;
+  headline: string;
+  data: BlueprintData | null;
+  updated_at: string;
+}
