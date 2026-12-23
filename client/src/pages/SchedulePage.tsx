@@ -152,7 +152,7 @@ export function SchedulePage({
       </div>
 
       {/* Weekly Date Strip */}
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {weekDays.map((d) => {
           const active = d.iso === selectedDate;
           return (
@@ -160,23 +160,23 @@ export function SchedulePage({
               key={d.iso}
               type="button"
               onClick={() => onSelectDate(d.iso)}
-              className={`py-3 rounded-[24px] flex flex-col items-center justify-center gap-1 transition cursor-pointer ${
+              className={`py-2.5 sm:py-3 rounded-[18px] sm:rounded-[24px] flex flex-col items-center justify-center gap-0.5 sm:gap-1 transition cursor-pointer ${
                 active
                   ? 'bg-zinc-950 text-white shadow-lg'
                   : 'bg-white/85 hover:bg-white text-zinc-700 border border-white'
               }`}
             >
-              <span className={`text-[11px] font-medium ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
+              <span className={`text-[10px] sm:text-[11px] font-medium ${active ? 'text-zinc-300' : 'text-zinc-500'}`}>
                 {d.dayShort}
               </span>
-              <span className="text-sm sm:text-base font-extrabold">{d.dayNum}</span>
+              <span className="text-xs sm:text-base font-extrabold">{d.dayNum}</span>
             </button>
           );
         })}
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
         {CATEGORIES.map(({ id, label, Icon }) => {
           const active = category === id;
           return (
@@ -236,10 +236,10 @@ export function SchedulePage({
                     return (
                       <div
                         key={task.id}
-                        className="bg-white/92 backdrop-blur-md rounded-[26px] p-4 sm:p-5 border border-white shadow-sm flex items-stretch gap-3 sm:gap-4"
+                        className="bg-white/92 backdrop-blur-md rounded-[22px] sm:rounded-[26px] p-3.5 sm:p-5 border border-white shadow-sm flex items-stretch gap-2.5 sm:gap-4"
                       >
                         {/* Left Time Track */}
-                        <div className="w-14 shrink-0 flex flex-col items-center">
+                        <div className="w-11 sm:w-14 shrink-0 flex flex-col items-center">
                           <div className="text-center">
                             <p className="text-sm font-extrabold text-zinc-900 leading-tight">
                               {start12.time}

@@ -32,12 +32,12 @@ export function LandingPage() {
   return (
     <div className="min-h-screen mesh-bg text-zinc-900 flex flex-col">
       {/* Top Navbar */}
-      <header className="w-full max-w-6xl mx-auto px-5 sm:px-8 py-5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-full bg-zinc-900 text-[#C7E869] flex items-center justify-center shadow-md">
-            <Sparkles className="w-5 h-5" />
+      <header className="w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-zinc-900 text-[#C7E869] flex items-center justify-center shadow-md shrink-0">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <span className="text-xl font-extrabold tracking-tight text-zinc-900">Planify</span>
+          <span className="text-lg sm:text-xl font-extrabold tracking-tight text-zinc-900">Planify</span>
         </div>
 
         <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-zinc-600">
@@ -46,16 +46,16 @@ export function LandingPage() {
           <a href="#security" className="hover:text-zinc-900 transition">Security</a>
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => { setAuthMode('login'); setAuthOpen(true); }}
-            className="px-5 py-2.5 rounded-full bg-white/85 hover:bg-white text-sm font-semibold text-zinc-800 border border-white transition cursor-pointer"
+            className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white/85 hover:bg-white text-xs sm:text-sm font-semibold text-zinc-800 border border-white transition cursor-pointer whitespace-nowrap"
           >
             Sign In
           </button>
           <button
             onClick={() => { setAuthMode('register'); setAuthOpen(true); }}
-            className="px-5 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-white shadow-lg transition cursor-pointer"
+            className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-xs sm:text-sm font-semibold text-white shadow-lg transition cursor-pointer whitespace-nowrap"
           >
             Get Started
           </button>
@@ -63,7 +63,7 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <main className="flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-20">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 pt-3 sm:pt-6 pb-16 sm:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
           {/* Left Copy */}
           <div className="lg:col-span-6 space-y-6">
@@ -84,10 +84,10 @@ export function LandingPage() {
               Organize your daily tasks, block your time on a visual schedule, and break big goals into achievable milestones — all inside one calm, pastel-inspired workspace.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-2">
               <button
                 onClick={() => { setAuthMode('register'); setAuthOpen(true); }}
-                className="px-7 py-4 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm shadow-xl transition flex items-center gap-2 cursor-pointer"
+                className="px-6 py-3.5 sm:py-4 rounded-full bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm shadow-xl transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 Start Planning Free
                 <ArrowRight className="w-4 h-4" />
@@ -95,14 +95,14 @@ export function LandingPage() {
               <button
                 onClick={handleInstantDemo}
                 disabled={demoLoading}
-                className="px-7 py-4 rounded-full bg-[#C7E869] hover:bg-[#bce057] text-zinc-900 font-bold text-sm shadow-md transition flex items-center gap-2 cursor-pointer disabled:opacity-60"
+                className="px-6 py-3.5 sm:py-4 rounded-full bg-[#C7E869] hover:bg-[#bce057] text-zinc-900 font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <Sparkles className="w-4 h-4" />
                 {demoLoading ? 'Opening Demo...' : 'Try Live Demo'}
               </button>
             </div>
 
-            <div className="flex items-center gap-6 pt-4 text-xs sm:text-sm font-medium text-zinc-600">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-xs sm:text-sm font-medium text-zinc-600">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 Time-blocked schedule

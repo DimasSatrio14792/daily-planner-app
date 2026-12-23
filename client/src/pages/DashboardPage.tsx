@@ -172,9 +172,9 @@ export function DashboardPage({
           Today Productive
         </h1>
         {user.role_title && (
-          <p className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 border border-white text-xs font-semibold text-zinc-700">
-            <Sparkles className="w-3.5 h-3.5 text-violet-600" />
-            {user.role_title}
+          <p className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/75 border border-white text-[11px] sm:text-xs font-semibold text-zinc-700 max-w-full">
+            <Sparkles className="w-3.5 h-3.5 text-violet-600 shrink-0" />
+            <span className="truncate">{user.role_title}</span>
           </p>
         )}
       </div>
@@ -267,7 +267,7 @@ export function DashboardPage({
             </div>
 
             {/* Horizontal Status Pills */}
-            <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
               {(
                 [
                   { id: 'todo', label: 'To Do', count: counts.todo },

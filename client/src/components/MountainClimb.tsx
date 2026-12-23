@@ -188,7 +188,7 @@ export function MountainClimb({
           className="absolute -translate-x-1/2 -translate-y-[85%] transition-all duration-700 ease-out pointer-events-none"
         >
           <div
-            className={`w-7 h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white text-xs font-extrabold ${
+            className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-lg border-2 border-white text-[11px] sm:text-xs font-extrabold ${
               reachedSummit
                 ? 'bg-[#C7E869] text-zinc-950 scale-110 animate-bounce'
                 : 'bg-violet-600 text-white'

@@ -18,10 +18,10 @@ const ITEMS: { id: NavTab; label: string; Icon: typeof Home }[] = [
 
 export function BottomNav({ active, onChange }: BottomNavProps) {
   return (
-    <div className="fixed bottom-4 left-0 right-0 z-40 flex justify-center px-3 pointer-events-none">
+    <div className="fixed bottom-3 sm:bottom-4 left-0 right-0 z-40 flex justify-center px-3 pb-[env(safe-area-inset-bottom)] pointer-events-none">
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto bg-white/90 backdrop-blur-xl border border-white rounded-full p-1.5 shadow-[0_18px_40px_-10px_rgba(24,24,27,0.22)] flex items-center gap-0.5 sm:gap-1.5"
+        className="pointer-events-auto max-w-full bg-white/92 backdrop-blur-xl border border-white rounded-full p-1.5 shadow-[0_18px_40px_-10px_rgba(24,24,27,0.24)] flex items-center gap-0.5 sm:gap-1.5"
       >
         {ITEMS.map(({ id, label, Icon }) => {
           const isActive = active === id;
@@ -30,14 +30,16 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
               key={id}
               type="button"
               onClick={() => onChange(id)}
-              className={`flex items-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full text-[11px] sm:text-sm font-semibold transition cursor-pointer ${
                 isActive
                   ? 'bg-zinc-950 text-white shadow-md'
                   : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-[#C7E869]' : ''}`} />
-              <span className={isActive ? 'inline' : 'hidden md:inline'}>{label}</span>
+              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C7E869]' : ''}`} />
+              <span className={isActive ? 'inline whitespace-nowrap' : 'hidden md:inline whitespace-nowrap'}>
+                {label}
+              </span>
             </button>
           );
         })}
