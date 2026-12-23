@@ -42,6 +42,82 @@ function formatEntry(row) {
   };
 }
 
+router.get('/year-review', (req, res) => {
+  const now = new Date();
+  const oneYearAgo = new Date(now);
+  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+  const startISO = oneYearAgo.toISOString().slice(0, 10);
+  const endISO = now.toISOString().slice(0, 10);
+
+  const entries = db
+    .prepare('SELECT * FROM diary_entries WHERE user_id = ? AND entry_date >= ? ORDER BY entry_date DESC, created_at DESC')
+    .all(req.user.id, startISO)
+    .map(formatEntry);
+
+  const tasks = db
+    .prepare('SELECT status, due_date, category FROM tasks WHERE user_id = ? AND due_date >= ?')
+    .all(req.user.id, startISO);
+
+  const completedTasks = tasks.filter((t) => t.status === 'done').length;
+
+  const goals = db.prepare('SELECT id, title, status, reflection_unachieved, reflection_adjustment FROM goals WHERE user_id = ?').all(req.user.id);
+  const milestoneStats = db
+    .prepare(`
+      SELECT COUNT(*) AS total, SUM(CASE WHEN m.completed = 1 THEN 1 ELSE 0 END) AS done
+      FROM goal_milestones m
+      JOIN goals g ON m.goal_id = g.id
+      WHERE g.user_id = ?
+    `)
+    .get(req.user.id);
+
+  // Mood counts across last 12 months
+  const moodCounts = {};
+  for (const e of entries) {
+    moodCounts[e.mood] = (moodCounts[e.mood] || 0) + 1;
+  }
+  const topMood = Object.entries(moodCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
+
+  // Build 12 monthly buckets (oldest -> newest)
+  const months = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const label = d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' });
+    const monthEntries = entries.filter((e) => e.entry_date.startsWith(key));
+    const monthDoneTasks = tasks.filter((t) => t.due_date.startsWith(key) && t.status === 'done').length;
+    months.push({
+      key,
+      label,
+      entryCount: monthEntries.length,
+      completedTasks: monthDoneTasks,
+      entries: monthEntries.slice(0, 3),
+    });
+  }
+
+  return res.json({
+    range: { start: startISO, end: endISO },
+    summary: {
+      totalEntries: entries.length,
+      totalTasks: tasks.length,
+      completedTasks,
+      totalGoals: goals.length,
+      milestonesDone: Number(milestoneStats?.done || 0),
+      milestonesTotal: Number(milestoneStats?.total || 0),
+      topMood,
+      moodCounts,
+    },
+    months,
+    goalReflections: goals
+      .filter((g) => g.reflection_unachieved || g.reflection_adjustment)
+      .map((g) => ({
+        id: g.id,
+        title: g.title,
+        unachieved: g.reflection_unachieved,
+        adjustment: g.reflection_adjustment,
+      })),
+  });
+});
+
 router.get('/', (req, res) => {
   const { mood, search } = req.query;
   let sql = 'SELECT * FROM diary_entries WHERE user_id = ?';

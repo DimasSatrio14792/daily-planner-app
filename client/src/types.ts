@@ -128,6 +128,35 @@ export interface DiaryEntry {
   updated_at: string;
 }
 
+export interface YearReviewMonth {
+  key: string;
+  label: string;
+  entryCount: number;
+  completedTasks: number;
+  entries: DiaryEntry[];
+}
+
+export interface YearReviewData {
+  range: { start: string; end: string };
+  summary: {
+    totalEntries: number;
+    totalTasks: number;
+    completedTasks: number;
+    totalGoals: number;
+    milestonesDone: number;
+    milestonesTotal: number;
+    topMood: DiaryMood | null;
+    moodCounts: Record<string, number>;
+  };
+  months: YearReviewMonth[];
+  goalReflections: {
+    id: string;
+    title: string;
+    unachieved: string;
+    adjustment: string;
+  }[];
+}
+
 export interface CareerCluster {
   field: string;
   roles: string[];
