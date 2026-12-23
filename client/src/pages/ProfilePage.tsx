@@ -19,7 +19,12 @@ interface ProfilePageProps {
   user: User;
   insights: PsychometricProfile | null;
   today: string;
-  onUpdateProfile: (data: { name?: string; role_title?: string }) => Promise<void>;
+  onUpdateProfile: (data: {
+    name?: string;
+    email?: string;
+    role_title?: string;
+    new_password?: string;
+  }) => Promise<void>;
   onApplyBlueprint: () => Promise<void>;
   onQuickAddRoutine: (routine: {
     title: string;
@@ -43,9 +48,12 @@ export function ProfilePage({
   onLogout,
 }: ProfilePageProps) {
   const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
   const [roleTitle, setRoleTitle] = useState(user.role_title);
+  const [newPassword, setNewPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+  const [saveError, setSaveError] = useState('');
   const [applying, setApplying] = useState(false);
   const [addedRoutine, setAddedRoutine] = useState<string | null>(null);
 
@@ -53,10 +61,19 @@ export function ProfilePage({
     e.preventDefault();
     setSaving(true);
     setSavedMsg('');
+    setSaveError('');
     try {
-      await onUpdateProfile({ name: name.trim(), role_title: roleTitle.trim() });
+      await onUpdateProfile({
+        name: name.trim(),
+        email: email.trim(),
+        role_title: roleTitle.trim(),
+        ...(newPassword.trim() ? { new_password: newPassword.trim() } : {}),
+      });
+      setNewPassword('');
       setSavedMsg('Profile updated');
       setTimeout(() => setSavedMsg(''), 2500);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to update profile');
     } finally {
       setSaving(false);
     }
@@ -106,13 +123,19 @@ export function ProfilePage({
       {/* Account Settings Form */}
       <form onSubmit={handleSaveAccount} className="glass-card rounded-[28px] p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-extrabold text-zinc-900">Account &amp; Role</h2>
+          <h2 className="text-base font-extrabold text-zinc-900">Account, ID &amp; Password</h2>
           {savedMsg && (
             <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
               {savedMsg}
             </span>
           )}
         </div>
+
+        {saveError && (
+          <div className="px-4 py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            {saveError}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -126,11 +149,34 @@ export function ProfilePage({
             />
           </div>
           <div>
+            <label className="block text-xs font-bold text-zinc-700 mb-1.5">Email / Login ID</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-full bg-white/95 border border-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
+            />
+          </div>
+          <div>
             <label className="block text-xs font-bold text-zinc-700 mb-1.5">Headline / Role</label>
             <input
               type="text"
               value={roleTitle}
               onChange={(e) => setRoleTitle(e.target.value)}
+              className="w-full px-4 py-3 rounded-full bg-white/95 border border-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-zinc-700 mb-1.5">
+              New Password <span className="font-normal text-zinc-500">(optional, min 8 chars)</span>
+            </label>
+            <input
+              type="password"
+              minLength={8}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Leave blank to keep current"
               className="w-full px-4 py-3 rounded-full bg-white/95 border border-white text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900"
             />
           </div>

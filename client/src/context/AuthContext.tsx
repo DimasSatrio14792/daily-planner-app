@@ -9,7 +9,12 @@ interface AuthContextValue {
   register: (name: string, email: string, password: string, roleTitle?: string) => Promise<void>;
   loginDemo: () => Promise<void>;
   logout: () => Promise<void>;
-  updateProfile: (data: { name?: string; role_title?: string }) => Promise<void>;
+  updateProfile: (data: {
+    name?: string;
+    email?: string;
+    role_title?: string;
+    new_password?: string;
+  }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -65,7 +70,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
   }
 
-  async function updateProfile(data: { name?: string; role_title?: string }) {
+  async function updateProfile(data: {
+    name?: string;
+    email?: string;
+    role_title?: string;
+    new_password?: string;
+  }) {
     const res = await apiFetch<{ user: User }>('/auth/me', {
       method: 'PATCH',
       body: JSON.stringify(data),

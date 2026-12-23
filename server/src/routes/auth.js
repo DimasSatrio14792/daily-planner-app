@@ -14,13 +14,15 @@ const registerSchema = z.object({
 });
 
 const loginSchema = z.object({
-  email: z.string().trim().email().toLowerCase(),
+  email: z.string().trim().min(2, 'Email or ID is required').max(120).toLowerCase(),
   password: z.string().min(1),
 });
 
 const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
+  email: z.string().trim().email('Valid email is required').toLowerCase().optional(),
   role_title: z.string().trim().max(80).optional(),
+  new_password: z.string().min(8, 'New password must be at least 8 characters').max(128).optional(),
 });
 
 function sanitizeUser(row) {
@@ -75,9 +77,11 @@ router.post('/login', (req, res) => {
   }
 
   const { email, password } = parsed.data;
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const user = email.includes('@')
+    ? db.prepare('SELECT * FROM users WHERE LOWER(email) = ?').get(email)
+    : db.prepare('SELECT * FROM users WHERE LOWER(name) = ? OR LOWER(email) = ?').get(email, `${email}@planner.app`);
   if (!user || !verifyPassword(password, user.password_hash)) {
-    return res.status(401).json({ error: 'Invalid email or password' });
+    return res.status(401).json({ error: 'Invalid email/ID or password' });
   }
 
   const token = signToken(user);
@@ -121,9 +125,21 @@ router.patch('/me', requireAuth, (req, res) => {
   }
 
   const nextName = parsed.data.name ?? existing.name;
+  const nextEmail = parsed.data.email ?? existing.email;
   const nextRole = parsed.data.role_title ?? existing.role_title;
+  const nextPasswordHash = parsed.data.new_password
+    ? hashPassword(parsed.data.new_password)
+    : existing.password_hash;
 
-  db.prepare('UPDATE users SET name = ?, role_title = ? WHERE id = ?').run(nextName, nextRole, req.user.id);
+  if (nextEmail !== existing.email) {
+    const taken = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(nextEmail, req.user.id);
+    if (taken) {
+      return res.status(409).json({ error: 'This email/ID is already in use' });
+    }
+  }
+
+  db.prepare('UPDATE users SET name = ?, email = ?, role_title = ?, password_hash = ? WHERE id = ?')
+    .run(nextName, nextEmail, nextRole, nextPasswordHash, req.user.id);
   const updated = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
 
   return res.json({ user: sanitizeUser(updated) });

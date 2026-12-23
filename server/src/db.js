@@ -153,10 +153,27 @@ function formatDateOffset(daysOffset = 0) {
 }
 
 export function seedDemoUser() {
+  const now = new Date().toISOString();
+
+  // Seed empty personal account for mariasantaclarista if not present
+  const existingMaria = db.prepare('SELECT id FROM users WHERE email = ?').get('mariasantaclarista@planner.app');
+  if (!existingMaria) {
+    db.prepare(`
+      INSERT INTO users (id, name, email, password_hash, role_title, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(
+      crypto.randomUUID(),
+      'mariasantaclarista',
+      'mariasantaclarista@planner.app',
+      hashPassword('Maria12345!'),
+      'Personal Planner',
+      now
+    );
+  }
+
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get('dimas@planner.app');
   if (existing) return existing.id;
 
-  const now = new Date().toISOString();
   const userId = crypto.randomUUID();
   const today = formatDateOffset(0);
   const tomorrow = formatDateOffset(1);
