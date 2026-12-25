@@ -16,12 +16,13 @@ import {
 import {
   DailyNote,
   PsychometricProfile,
+  SceneVibe,
   Task,
   TaskStats,
   TaskStatus,
   User,
 } from '../types';
-import { formatTimeRange } from '../lib/date';
+import { formatReadableDate, formatTimeRange } from '../lib/date';
 import {
   getInitials,
   isSafeHttpUrl,
@@ -30,6 +31,13 @@ import {
   STATUS_META,
 } from '../lib/taskMeta';
 import { NavTab } from '../components/BottomNav';
+import { VibeSceneBanner } from '../components/VibeSceneBanner';
+import {
+  BreatheCard,
+  GrowthTreeCard,
+  SleepEnergyCard,
+  WaterTrackerCard,
+} from '../components/WellnessWidgets';
 
 interface DashboardPageProps {
   user: User;
@@ -42,7 +50,7 @@ interface DashboardPageProps {
   onEditTask: (task: Task) => void;
   onUpdateTaskStatus: (taskId: string, status: TaskStatus) => Promise<void>;
   onDeleteTask: (taskId: string) => Promise<void>;
-  onSaveDailyNote: (note: Omit<DailyNote, 'date'>) => Promise<void>;
+  onSaveDailyNote: (note: Partial<Omit<DailyNote, 'date' | 'xp'>>) => Promise<void>;
   onNavigate: (tab: NavTab) => void;
 }
 
@@ -71,6 +79,10 @@ export function DashboardPage({
   const [mood, setMood] = useState<DailyNote['mood']>('focused');
   const [intention, setIntention] = useState('');
   const [gratitude, setGratitude] = useState('');
+  const [waterGlasses, setWaterGlasses] = useState(0);
+  const [sleepHours, setSleepHours] = useState(7.5);
+  const [energyLevel, setEnergyLevel] = useState(70);
+  const [sceneVibe, setSceneVibe] = useState<SceneVibe>('auto');
   const [savingNote, setSavingNote] = useState(false);
   const [noteSaved, setNoteSaved] = useState(false);
 
@@ -79,6 +91,10 @@ export function DashboardPage({
       setMood(dailyNote.mood);
       setIntention(dailyNote.focus_intention || '');
       setGratitude(dailyNote.gratitude || '');
+      setWaterGlasses(dailyNote.water_glasses ?? 0);
+      setSleepHours(dailyNote.sleep_hours ?? 7.5);
+      setEnergyLevel(dailyNote.energy_level ?? 70);
+      setSceneVibe(dailyNote.scene_vibe ?? 'auto');
     }
   }, [dailyNote]);
 
@@ -164,17 +180,20 @@ export function DashboardPage({
         </div>
       </header>
 
-      {/* Bold Display Heading */}
-      <div className="space-y-1.5">
-        <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.12] text-zinc-900">
-          Let’s Make Today Productive
-        </h1>
-        {user.role_title && (
-          <p className="text-xs sm:text-sm font-medium text-zinc-600 truncate">
-            {user.role_title}
-          </p>
-        )}
-      </div>
+      {/* Dynamic Day-Changing Vibe Scene Banner */}
+      <VibeSceneBanner
+        firstName={user.name.split(' ')[0] || user.name}
+        greeting={greeting}
+        readableDate={formatReadableDate(today)}
+        completedCount={completed}
+        totalCount={total}
+        xp={dailyNote?.xp ?? completed * 15}
+        vibe={sceneVibe}
+        onChangeVibe={(v) => {
+          setSceneVibe(v);
+          onSaveDailyNote({ scene_vibe: v }).catch(() => {});
+        }}
+      />
 
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -444,10 +463,38 @@ export function DashboardPage({
               </div>
             )}
           </section>
+
+          {/* Hydration & Sleep/Energy Widgets */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <WaterTrackerCard
+              glasses={waterGlasses}
+              goal={dailyNote?.water_goal ?? 8}
+              onChange={(next) => {
+                setWaterGlasses(next);
+                onSaveDailyNote({ water_glasses: next }).catch(() => {});
+              }}
+            />
+            <SleepEnergyCard
+              sleepHours={sleepHours}
+              energyLevel={energyLevel}
+              onChangeSleep={(hrs) => {
+                setSleepHours(hrs);
+                onSaveDailyNote({ sleep_hours: hrs }).catch(() => {});
+              }}
+              onChangeEnergy={(en) => {
+                setEnergyLevel(en);
+                onSaveDailyNote({ energy_level: en }).catch(() => {});
+              }}
+            />
+          </div>
         </div>
 
-        {/* Right Column: Personal Minat & Bakat Pulse + Daily Reflection */}
+        {/* Right Column: Wellness, Breathe, Growth Tree, Blueprint & Daily Reflection */}
         <div className="lg:col-span-5 space-y-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
+            <BreatheCard />
+            <GrowthTreeCard xp={dailyNote?.xp ?? completed * 15} />
+          </div>
           {insights?.data && (
             <section className="glass-card rounded-[28px] p-5 space-y-3.5">
               <div className="flex items-center justify-between">

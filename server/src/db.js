@@ -144,6 +144,29 @@ try {
   // Ignore if already exists
 }
 
+// Safely add wellness & vibe columns to daily_notes table
+try {
+  const dCols = db.prepare('PRAGMA table_info(daily_notes)').all();
+  const dNames = new Set(dCols.map((c) => c.name));
+  if (!dNames.has('water_glasses')) {
+    db.exec('ALTER TABLE daily_notes ADD COLUMN water_glasses INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!dNames.has('water_goal')) {
+    db.exec('ALTER TABLE daily_notes ADD COLUMN water_goal INTEGER NOT NULL DEFAULT 8');
+  }
+  if (!dNames.has('sleep_hours')) {
+    db.exec('ALTER TABLE daily_notes ADD COLUMN sleep_hours REAL NOT NULL DEFAULT 7.5');
+  }
+  if (!dNames.has('energy_level')) {
+    db.exec('ALTER TABLE daily_notes ADD COLUMN energy_level INTEGER NOT NULL DEFAULT 70');
+  }
+  if (!dNames.has('scene_vibe')) {
+    db.exec("ALTER TABLE daily_notes ADD COLUMN scene_vibe TEXT DEFAULT 'auto'");
+  }
+} catch {
+  // Ignore if already exists
+}
+
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(password, salt, 64).toString('hex');

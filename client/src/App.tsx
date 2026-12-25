@@ -139,7 +139,7 @@ function WorkspaceApp() {
     await refreshWorkspace();
   }
 
-  async function handleSaveDailyNote(note: Omit<DailyNote, 'date'>) {
+  async function handleSaveDailyNote(note: Partial<Omit<DailyNote, 'date' | 'xp'>>) {
     const res = await apiFetch<{ note: DailyNote }>(`/daily/${today}`, {
       method: 'PUT',
       body: JSON.stringify(note),

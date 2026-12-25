@@ -106,11 +106,19 @@ export interface Goal {
   created_at: string;
 }
 
+export type SceneVibe = 'auto' | 'meadow' | 'coral' | 'koi' | 'night';
+
 export interface DailyNote {
   date: string;
   mood: 'energized' | 'focused' | 'calm' | 'tired';
   focus_intention: string;
   gratitude: string;
+  water_glasses?: number;
+  water_goal?: number;
+  sleep_hours?: number;
+  energy_level?: number;
+  scene_vibe?: SceneVibe;
+  xp?: number;
 }
 
 export type DiaryMood = 'calm' | 'focused' | 'energized' | 'grateful' | 'tired' | 'overwhelmed';
